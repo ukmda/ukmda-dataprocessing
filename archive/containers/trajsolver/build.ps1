@@ -18,7 +18,8 @@ $yn=read-host -prompt "update WMPL?"
 if ($yn.tolower() -eq "y")
 {
     ssh ukmbatch "cd ~/src/wmpldev && git stash && git checkout distrib_processing && git pull"
-    bash -c 'rsync -avz ukmbatch:src/wmpldev/* ./WesternMeteorPyLib/ --exclude "build/" --exclude "*.egg*" --exclude "dist/" --exclude ".git/" --exclude "__pycache__/"'
+    ssh ukmbatch "cd ~/src/wmpldev && find . -type d -name __pycache__ -exec rm -Rf {} \;"
+    bash -c 'rsync -avz ukmbatch:src/wmpldev/* ./WesternMeteorPyLib/ --exclude "build/" --exclude "*.egg*" --exclude "dist/" --exclude ".git/" --exclude "**/*.bsp"  --exclude "wmpl/MetSim" --exclude "wmpl/CAMO" '
     pushd WesternMeteorPyLib
     Remove-Item -Recurse wmpl/MetSim
     Remove-Item -Recurse wmpl/CAMO
@@ -26,7 +27,9 @@ if ($yn.tolower() -eq "y")
     python ./UpdateOrbitFiles.py
     echo "getting DE430 Planetary Ephemerides Kernel"
     curl "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de430.bsp" -o wmpl/share/de430.bsp
+    conda activate wmpl
     python -c "from wmpl.Utils.ShowerAssociation import loadGMNShowerTable"
+    conda deactivate
     popd
 }
 

@@ -29,9 +29,20 @@ updateOrbitFiles()
 EOD
 popd
 
+read -p "Do you want to run tests? (y/n) " yesno
+
+if [ "$yesno" == 'y'] ; then 
+    echo "we expect a few failures here as DynamicMassFit and MetSim are not available"
+    echo ""
+    pytest wmpl/Trajectory/Tests -v --continue-on-collection-errors
+    pytest wmpl/Utils/Tests -v --continue-on-collection-errors
+fi 
+
 echo "make sure you have updated the containers:"
 echo "  trajsolver"
 echo ""
 echo "And the lambdas:"
 echo "  getExtraFilesV2"
 echo "  matchpickle"
+echo ""
+echo "and both the batchserver and calcserver"
