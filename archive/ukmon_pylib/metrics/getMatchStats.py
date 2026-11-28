@@ -16,14 +16,15 @@ from analysis.getUsedUnused import getObservationCount
 
 def getDailyObsCount(startdt, rundate):
     """
-    Get a count of all observations in the period defined by startdt to rundate
+    Get a count of all observations in the period defined by startdt to rundate, 
+    by reading them from the all_observations.db database in data/distrib. 
 
     Arguments:
     startdt:    [string] start-date in the format YYYYMMDD-HHMMSS
     rundate:    [string] end-date in the foramt YYYYMMDD 
 
     returns:
-    count of candidates within that window
+    count of observations within that window
 
     """
 
@@ -36,12 +37,16 @@ def getDailyObsCount(startdt, rundate):
 
 def getDailyCandCount(rundate):
     """ 
-    Obtain a count of candidates for a given date
+    Obtain a count of candidates for a given date, by counting the number in the day's compressed
+    tarball of candidates
 
     Arguments
     rundate: [str] date to run for in YYYYMMDD format
 
+    returns:
+    count of candidates within that window
     """
+
     datadir = os.getenv('DATADIR', default=os.path.expanduser('~/prod/data'))
     cand_tgz = os.path.join(datadir, 'distrib','candidates',f'{rundate}.tgz')
     if os.path.isfile(cand_tgz):
@@ -57,12 +62,15 @@ def getDailyCandCount(rundate):
 
 def getDailyTrajCount(rundate):
     """ 
-    Obtain a count of trajectories for a given date
+    Obtain a count of trajectories for a given date by reading the data from the daily trajectory DB
 
     Arguments
     rundate: [str] date to run for in YYYYMMDD format
 
+    returns:
+    count of solved trajectories within that window
     """
+
     datadir=os.getenv('DATADIR', default=os.path.expanduser('~/prod/data'))
     dailydbdir = os.path.join(datadir, 'latest','dailydbs')
     if os.path.isfile(os.path.join(dailydbdir, f'{rundate}_trajectories.db')):
@@ -74,7 +82,8 @@ def getDailyTrajCount(rundate):
 
 def getRunTime(rundate, totalruntime=True):
     """
-    Gets the runtime for runDistrib or execdistrib
+    Gets the runtime for runDistrib or execdistrib by collecting data from syslog
+    
     Arguments:
     rundate: [str] date to run for in YYYYMMDD format
 
