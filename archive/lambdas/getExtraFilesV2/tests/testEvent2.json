@@ -7,7 +7,7 @@
           "arn": "arn:aws:s3:::ukmda-shared"
         },
         "object": {
-          "key": "matches/RMSCorrelate/trajectories/2026/202610/20261019/20261019_190608.391_IE_UK/20261019_190608_trajectory.pickle"
+          "key": "matches/RMSCorrelate/trajectories/2026/202612/20261209/20261209_055925.409_UK/20261209_055925_trajectory.pickle"
         }
       }
     }
