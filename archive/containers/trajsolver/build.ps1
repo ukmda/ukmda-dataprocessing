@@ -21,8 +21,6 @@ if ($yn.tolower() -eq "y")
     ssh ukmbatch "cd ~/src/wmpldev && find . -type d -name __pycache__ -exec rm -Rf {} \;"
     bash -c 'rsync -avz ukmbatch:src/wmpldev/* ./WesternMeteorPyLib/ --exclude "build/" --exclude "*.egg*" --exclude "dist/" --exclude ".git/" --exclude "**/*.bsp"  --exclude "wmpl/MetSim" --exclude "wmpl/CAMO" '
     pushd WesternMeteorPyLib
-    Remove-Item -Recurse wmpl/MetSim
-    Remove-Item -Recurse wmpl/CAMO
     Remove-Item wmpl/Utils/DynamicMassFit.py
     python ./UpdateOrbitFiles.py
     echo "getting DE430 Planetary Ephemerides Kernel"
