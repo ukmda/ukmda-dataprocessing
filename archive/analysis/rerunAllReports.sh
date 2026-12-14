@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copyright (C) 2018-2023 Mark McIntyre
 #
-# script to update match data each night and then recalc any necessary orbits
+# Run all daily reports. This is safe to rerun at any time. 
 
 here="$( cd "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
 source $here/../config.ini >/dev/null 2>&1

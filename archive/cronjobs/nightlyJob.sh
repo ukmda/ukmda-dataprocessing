@@ -56,7 +56,11 @@ if [ "$(find $SRC/logs -name $matchlog -mmin -1380 -ls)" != "" ] ; then
 fi 
 
 # Run the match process - run this only once as it scoops up all unprocessed data
+logger -s -t $(basename $0 .sh) "starting findAllMatches"
+
 ${SRC}/analysis/findAllMatches.sh > ${SRC}/logs/${matchlog} 2>&1
+
+logger -s -t $(basename $0 .sh) "finished findAllMatches"
 
 
 ####################################################################################
