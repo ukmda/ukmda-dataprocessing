@@ -16,10 +16,12 @@ if ($yn.tolower() -eq "y")
     if (test-path wmpl/CAMO) {Remove-Item -Recurse wmpl/CAMO}
     if (test-path wmpl/Utils/DynamicMassFit.py) {Remove-Item wmpl/Utils/DynamicMassFit.py}
     conda activate wmpl
+    # force recreation of npy versions of shower tables
+    remove-item wmpl/share/*.npy
+    python -c "from wmpl.Utils.ShowerAssociation import loadGMNShowerTable"
     python ./UpdateOrbitFiles.py
     echo "getting DE430 Planetary Ephemerides Kernel"
     curl "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de430.bsp" -o wmpl/share/de430.bsp
-    python -c "from wmpl.Utils.ShowerAssociation import loadGMNShowerTable"
     conda deactivate
     popd
     popd

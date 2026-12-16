@@ -14,6 +14,9 @@ git pull
 [ -d wmpl/CAMO ] && rm -Rf wmpl/CAMO
 [ -f wmpl/Utils/DynamicMassFit.py ] && rm -f wmpl/Utils/DynamicMassFit.py
 
+# force recreation of npy versions of shower tables
+rm -f wmpl/share/*.npy
+
 python << EOD
 from UpdateOrbitFiles import updateOrbitFiles
 from wmpl.Utils.ShowerAssociation import loadGMNShowerTable

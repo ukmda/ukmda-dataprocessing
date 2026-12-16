@@ -22,11 +22,14 @@ if ($yn.tolower() -eq "y")
     bash -c 'rsync -avz ukmbatch:src/wmpldev/* ./WesternMeteorPyLib/ --exclude "build/" --exclude "*.egg*" --exclude "dist/" --exclude ".git/" --exclude "**/*.bsp"  --exclude "wmpl/MetSim" --exclude "wmpl/CAMO" '
     pushd WesternMeteorPyLib
     Remove-Item wmpl/Utils/DynamicMassFit.py
+    # force recreation of npy versions of shower tables
+    remove-item wmpl/share/*.npy
+    conda activate wmpl
+    python -c "from wmpl.Utils.ShowerAssociation import loadGMNShowerTable"
+    # update cometary and asteroidal orbit tables
     python ./UpdateOrbitFiles.py
     echo "getting DE430 Planetary Ephemerides Kernel"
     curl "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de430.bsp" -o wmpl/share/de430.bsp
-    conda activate wmpl
-    python -c "from wmpl.Utils.ShowerAssociation import loadGMNShowerTable"
     conda deactivate
     popd
 }
