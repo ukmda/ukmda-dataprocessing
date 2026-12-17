@@ -16,10 +16,10 @@ def fileToJsonString(flis):
     ptsarray='['
     gotpts = False
     for fli in flis:
-        if 'Points' in fli:
+        if fli[:6] == 'Points':
             gotpts = True
             continue
-        elif '------' in fli or ' No' in fli:
+        elif fli[:6] == '------' or fli[:4] == ' No,':
             continue
         elif gotpts is True and (len(fli) < 2 or 'Notes' in fli):
             gotpts=False
