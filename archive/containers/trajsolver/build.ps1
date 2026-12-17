@@ -17,7 +17,7 @@ write-output "building $imagename in $accid"
 $yn=read-host -prompt "update WMPL?"
 if ($yn.tolower() -eq "y")
 {
-    ssh ukmbatch "cd ~/src/wmpldev && git stash && git checkout distrib_processing && git pull"
+    ssh ukmbatch "cd ~/src/wmpldev && git stash && git checkout master && git pull"
     ssh ukmbatch "cd ~/src/wmpldev && find . -type d -name __pycache__ -exec rm -Rf {} \;"
     bash -c 'rsync -avz ukmbatch:src/wmpldev/* ./WesternMeteorPyLib/ --exclude "build/" --exclude "*.egg*" --exclude "dist/" --exclude ".git/" --exclude "**/*.bsp"  --exclude "wmpl/MetSim" --exclude "wmpl/CAMO" '
     pushd WesternMeteorPyLib
