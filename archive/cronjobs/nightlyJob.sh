@@ -68,7 +68,7 @@ logger -s -t $(basename $0 .sh) "finished findAllMatches"
 # and everything can be rerun safely provided the data are present
 ####################################################################################
 
-$SRC/analysis/rerunAllReports.sh ${yr} ${rundate}
+$SRC/analysis/rerunAllReports.sh ${rundate}
 
 logger -s -t $(basename $0 .sh) "finished"
 
