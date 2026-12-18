@@ -6,12 +6,11 @@ resource "aws_cloudfront_distribution" "arch_distribution" {
   origin {
     connection_attempts = 3
     connection_timeout  = 10
-    domain_name         = aws_s3_bucket.archsite.bucket_domain_name
+    domain_name         = "ukmda-website.s3.eu-west-2.amazonaws.com" #aws_s3_bucket.archsite.bucket_domain_name
     origin_id           = local.origin_id
-    s3_origin_config {
-      origin_access_identity = "origin-access-identity/cloudfront/${aws_cloudfront_origin_access_identity.archsite_oaid.id}"
-    }
+    origin_access_control_id    = aws_cloudfront_origin_access_control.archsite_oac.id
   }
+  web_acl_id          = "arn:aws:wafv2:us-east-1:183798037734:global/webacl/CreatedByCloudFront-287aa3a2/a2ec3785-95e6-440d-a0db-bc3131485014"
   aliases             = [var.archalias, var.mainalias]
   comment             = "ukmeteors data website"
   default_root_object = "index.html"
@@ -55,8 +54,12 @@ resource "aws_cloudfront_distribution" "arch_distribution" {
   }
 }
 
-resource "aws_cloudfront_origin_access_identity" "archsite_oaid" {
-  comment = "access-identity-ukmdaarchive"
+resource "aws_cloudfront_origin_access_control" "archsite_oac" {
+  name                              = "oac-S3-cf-templates-rvcg0s5ddz85-eu-west-2-mxsuos71f76"
+  description                       = "Created by CloudFront"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
 }
 
 resource "aws_route53_record" "archivednsentry" {
