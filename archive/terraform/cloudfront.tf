@@ -86,11 +86,3 @@ resource "aws_route53_record" "maindnsentry" {
     zone_id                = aws_cloudfront_distribution.arch_distribution.hosted_zone_id
   }
 }
-
-#output "cfdistro_url" {
-#  value = aws_cloudfront_distribution.arch_distribution.domain_name
-#}
-
-#output "cfoaid_name" {
-#  value = aws_cloudfront_origin_access_identity.archsite_oaid.iam_arn
-#}
