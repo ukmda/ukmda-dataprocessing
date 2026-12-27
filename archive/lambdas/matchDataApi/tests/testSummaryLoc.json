@@ -1,0 +1,10 @@
+{
+  "httpMethod": "GET",
+  "queryStringParameters": {
+    "reqtyp": "summary",
+    "reqval": "20251008",
+    "lat": "51.88",
+    "lon": "-1.31",
+    "range": "50"
+  }
+}

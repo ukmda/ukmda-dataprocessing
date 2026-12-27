@@ -33,6 +33,12 @@ Resources:
                   Required: false
               - method.request.querystring.period: 
                   Required: false
+              - method.request.querystring.lat: 
+                  Required: false
+              - method.request.querystring.lon: 
+                  Required: false
+              - method.request.querystring.range: 
+                  Required: false
       Tags:
         billingtag: "ukmda"
         typetag: "api"
