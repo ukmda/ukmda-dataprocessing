@@ -58,7 +58,7 @@ Monitors the livestream, updates Dynamodb etc.
 ### ftpToUkmon
 
 Lambda that is triggered when an FTPdetect file is uploaded and converts the data into the
-UKMON internal format.
+UKMON internal format. This function also checks for and repairs malformed KML files.
 
 ### updateDnsRecords
 
