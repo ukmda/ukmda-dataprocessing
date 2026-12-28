@@ -47,7 +47,11 @@ export KMLTEMPLATE="*100km.kml"
 python -m reports.makeCoverageMap $DATADIR/kmls $DATADIR/reports/${yr}/coverage
 
 python -c "from reports.makeCoverageMap import createCoveragePage as ccp ; ccp('reports/${yr}/coverage') ;"
-python -c "from reports.makeCoverageMap import createCoveragePage as ccp ; ccp('reports/${yr}/coverage', True) ;"
+
+# fix KMLs with incomplete polygons, required to plot with geoJSON
+python -c "from utils.kmlHandlers import fixKmls;fixKmls('$DATADIR/kmls');"
+aws s3 sync $DATADIR/kmls $WEBSITEBUCKET/img/kmls/  --quiet 
+aws s3 sync $DATADIR/kmls $UKMONSHAREDBUCKET/kmls/  --quiet 
 
 logger -s -t $(basename $0 .sh) "create year-to-date barchart"
 python -c "from reports.createAnnualBarChart import createBarChart; createBarChart('${DATADIR}','${yr}')"

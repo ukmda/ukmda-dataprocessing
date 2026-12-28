@@ -10,11 +10,7 @@ conda activate $HOME/miniconda3/envs/${WMPL_ENV}
 envname=$(echo $RUNTIME_ENV | tr '[:upper:]' '[:lower:]')
 
 cd $here/../static_content
-if [ "$envname" == "prod" ] ; then
-    AWSPROFILE=ukmonshared
-else
-    AWSPROFILE=Mark
-fi 
+
 for fldr in browse css data docs fonts js latest live search templates ; do 
     aws s3 sync $SRC/static_content/$fldr/ $WEBSITEBUCKET/$fldr/ --profile $AWSPROFILE 
 done
