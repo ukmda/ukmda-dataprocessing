@@ -167,7 +167,7 @@ def fixKmls(srcdir):
             if coordBlock=='Yes' and '</coordinates>' in li:
                 coordBlock = 'No'
                 if lastCoord != firstCoord:
-                    print('change made')
+                    print(f'{kml} updated')
                     newlis.append(firstCoord)
                     added = True
             if coordBlock=='Yes':
@@ -177,6 +177,4 @@ def fixKmls(srcdir):
         if added:
             with open(os.path.join(srcdir, kml),'w') as f:
                 f.writelines(newlis)
-        else:
-            print('all fine')
     return
