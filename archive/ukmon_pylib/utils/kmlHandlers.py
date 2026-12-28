@@ -153,7 +153,7 @@ def fixKmls(srcdir):
     for kml in os.listdir(srcdir):
         if not kml.endswith('.kml'):
             continue
-        lis = open(kml,'r').readlines()
+        lis = open(os.path.join(srcdir, kml),'r').readlines()
         newlis = []
         coordBlock = 'No'
         firstCoord = ''
@@ -175,7 +175,7 @@ def fixKmls(srcdir):
                 #print(coordBlock, firstCoord.strip(), lastCoord.strip())
             newlis.append(li)
         if added:
-            with open(kml,'w') as f:
+            with open(os.path.join(srcdir, kml),'w') as f:
                 f.writelines(newlis)
         else:
             print('all fine')
