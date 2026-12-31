@@ -60,6 +60,8 @@ then
     ~/$envname/cronjobs/getImoWSfile.sh
     echo ""
 fi 
+rsync -a server_setup/batchserver/pytest.ini ~/src/wmpldev
+rsync -a server_setup/batchserver/pytest.ini ~/src/WesternMeteorPyLib
 echo ""
 read -n 1 -p "Update $envname configuration files? (y/N) " yesno 
 if [[ "$yesno" == "y"  || "$yesno" == "Y" ]] 
