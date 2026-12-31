@@ -147,3 +147,34 @@ def getTrackDetails(traj):
     df = pd.DataFrame({"lats": lats, "lons": lons, "alts": alts, "times": lens})
     df = df.sort_values(by=['times', 'lats'])
     return df
+
+
+def fixKmls(srcdir):
+    for kml in os.listdir(srcdir):
+        if not kml.endswith('.kml'):
+            continue
+        lis = open(os.path.join(srcdir, kml),'r').readlines()
+        newlis = []
+        coordBlock = 'No'
+        firstCoord = ''
+        lastCoord = ''
+        added = False
+        for li in lis:
+            if coordBlock=='Yes' and firstCoord=='':
+                firstCoord = li
+            if coordBlock=='No' and '<coordinates>' in li:
+                coordBlock = 'Yes'
+            if coordBlock=='Yes' and '</coordinates>' in li:
+                coordBlock = 'No'
+                if lastCoord != firstCoord:
+                    print(f'{kml} updated')
+                    newlis.append(firstCoord)
+                    added = True
+            if coordBlock=='Yes':
+                lastCoord = li
+                #print(coordBlock, firstCoord.strip(), lastCoord.strip())
+            newlis.append(li)
+        if added:
+            with open(os.path.join(srcdir, kml),'w') as f:
+                f.writelines(newlis)
+    return

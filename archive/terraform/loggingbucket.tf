@@ -40,7 +40,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "ukmdalogslcp" {
     status = "Enabled"
 
     expiration {
-      days                         = 10
+      days                         = 30
     }
 
     filter {
@@ -56,7 +56,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "ukmdalogslcp" {
     status = "Enabled"
 
     expiration {
-      days                         = 10
+      days                         = 30
     }
 
     filter {

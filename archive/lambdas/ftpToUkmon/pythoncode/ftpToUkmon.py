@@ -325,6 +325,54 @@ def ftpToUkmda(s3bucket, s3object):
     return 0
 
 
+def checkAndRepairKml(s3bucket, s3object):
+    s3 = boto3.client('s3')
+    tmpdir = mkdtemp()
+    ftpfile = os.path.split(s3object)[1]
+    camid = ftpfile.split('_')[1]
+    for ext in ['-25km.kml','-70km.kml','-100km.kml']:
+        fn = f'{camid}{ext}'
+        remoteobj = f'kmls/{fn}'
+        print(f'trying {remoteobj}')
+        localobj = os.path.join(tmpdir, fn)
+        try:
+            s3.download_file(s3bucket, remoteobj, localobj)
+            lis = open(localobj,'r').readlines()
+            newlis = []
+            coordBlock = 'No'
+            firstCoord = ''
+            lastCoord = ''
+            added = False
+            for li in lis:
+                if coordBlock=='Yes' and firstCoord=='':
+                    firstCoord = li
+                if coordBlock=='No' and '<coordinates>' in li:
+                    coordBlock = 'Yes'
+                if coordBlock=='Yes' and '</coordinates>' in li:
+                    coordBlock = 'No'
+                    if lastCoord != firstCoord:
+                        print('change made')
+                        newlis.append(firstCoord)
+                        added = True
+                if coordBlock=='Yes':
+                    lastCoord = li
+                    #print(coordBlock, firstCoord.strip(), lastCoord.strip())
+                newlis.append(li)
+            if added:
+                print('Uploading repaired file...')                
+                with open(f'{localobj}-new','w') as f:
+                    f.writelines(newlis)
+                s3.upload_file(f'{localobj}-new', s3bucket, remoteobj, ExtraArgs={'ContentType': 'text/plain'})
+                s3.upload_file(f'{localobj}-new', 'ukmda-website', f'img/{remoteobj}', ExtraArgs={'ContentType': 'text/plain'})
+            else:
+                print('all fine')
+        except Exception as e:
+            print(f'unable to process {remoteobj}, reason {e}')
+
+    rmtree(tmpdir)
+    return
+
+
 def lambda_handler(event, context):
     record = event['Records'][0]
 
@@ -339,5 +387,6 @@ def lambda_handler(event, context):
 
     ftpToUkmda(s3bucket, s3object)
     addRowCamTimings(s3bucket, s3object)
+    checkAndRepairKml(s3bucket, s3object)
 
     return 0

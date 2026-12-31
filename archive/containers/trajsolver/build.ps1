@@ -15,7 +15,12 @@ $repo = "calcengine/${imagename}"
 write-output "building $imagename in $accid"
 
 $yn=read-host -prompt "update WMPL?"
-if ($yn.tolower() -eq "y") { bash -c "./update_wmpl.sh $env" }
+if ($yn.tolower() -eq "y")
+{
+    ssh ukmbatch "~/prod/utils/updateWmpl.sh DEV notest"
+    bash -c 'rsync -avz ukmbatch:src/wmpldev/* ./WesternMeteorPyLib/ --exclude "build/" --exclude "*.egg*" --exclude "dist/" --exclude ".git/" '
+    popd
+}
 
 if ($env -eq "test") { move-item awskeys.test awskeys}
 

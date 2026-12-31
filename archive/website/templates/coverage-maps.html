@@ -137,11 +137,11 @@
             var strstat2;
             var strstat3;
             var height;
+            
             function formSubmit() {
                 //console.log('in formSubmit');
                 var e = document.getElementById('statselect');
                 strstat = e.options[e.selectedIndex].text;
-                selidx = e.selectedIndex;
 
                 var e = document.getElementById('statselect2');
                 strstat2 = e.options[e.selectedIndex].text;
@@ -166,58 +166,52 @@
                 return decodeURIComponent(results[2].replace(/\+/g, ' '));
             }
 
-            function initMap() {
-                //var sn = getParameterByName('statselect');
+            async function initMap() {
                 var map;
                 var circle;
+
                 map = new google.maps.Map(document.getElementById('map'), {
-                    center: new google.maps.LatLng(54.0, 1.5),
+                    center: new google.maps.LatLng(54.0, -1.5),
                     scaleControl: true,
-                    zoom: 2,
+                    zoom: 5,
                     mapTypeId: 'terrain'
                 });
-                var src1 = 'https://archive.ukmeteors.co.uk/img/kmls/' + strstat + '-' + height + '.kml';
 
-                var kmlLayer = new google.maps.KmlLayer(src1, {
-                    suppressInfoWindows: true,
-                    preserveViewport: false,
-                    map: map
-                });
-                kmlLayer.addListener('click', (mapsMouseEvent) => {
-                    var content = mapsMouseEvent.latLng.toJSON()
-                    var testimonial = document.getElementById('capture');
-                    var lati = content.lat;
-                    var lngi = content.lng;
-                    var outputstr = "<font color=black>Selected Station<br>" + strstat + "<br><br>Circle centre<br>lat: " + Math.round(lati * 100) / 100 + "<br>lng: " + Math.round(lngi * 100) / 100 + "</font>";
-                    console.log(outputstr);
-                    testimonial.innerHTML = outputstr;
-                    if (circle == null) {
-                        circle = new google.maps.Circle({
-                            map: map,
-                            strokeColor: "#FF0000",
-                            strokeOpacity: 0.5,
-                            center: { lat: lati, lng: lngi },
-                            radius: 200000
-                        });
-                    }
-                    else {
-                        circle.setCenter({ lat: lati, lng: lngi });
-                    }
-                });
-                if (strstat2 != '') {
-                    var src2 = 'https://archive.ukmeteors.co.uk/img/kmls/' + strstat2 + '-' + height + '.kml';
+                var e = document.getElementById('heightsel');
+                height = e.options[e.selectedIndex].text;
 
-                    var kmlLayer = new google.maps.KmlLayer(src2, {
-                        suppressInfoWindows: true,
-                        preserveViewport: true,
-                        map: map
-                    });
-                    kmlLayer.addListener('click', (mapsMouseEvent) => {
+                var e = document.getElementById('statselect');
+                strstat = e.options[e.selectedIndex].text;
+
+                var e = document.getElementById('statselect2');
+                strstat2 = e.options[e.selectedIndex].text;
+
+                var e = document.getElementById('statselect3');
+                strstat3 = e.options[e.selectedIndex].text;
+
+                if (strstat != 'All') {
+                    console.log('processing station 1');
+                    const src1 = '/img/kmls/' + strstat + '-' + height + '.kml';
+                    console.log(src1);
+                    try {
+                        const response = await fetch(src1);
+                        if (!response.ok) {
+                            throw new Error(`Response status: ${response.status}`);
+                        }
+                        const textdata = await response.text();
+                        const geojs1 = toGeoJSON.kml(new DOMParser().parseFromString(textdata, "text/xml"));
+                        map.data.addGeoJson(geojs1);
+                    }
+                    catch(error){
+                        console.error(error.message);
+                    }
+                    
+                    map.data.addListener('click', (mapsMouseEvent) => {
                         var content = mapsMouseEvent.latLng.toJSON()
                         var testimonial = document.getElementById('capture');
                         var lati = content.lat;
                         var lngi = content.lng;
-                        var outputstr = "<font color=black>Selected Station<br>" + strstat2 + "<br><br>Circle centre<br>lat: " + Math.round(lati * 100) / 100 + "<br>lng: " + Math.round(lngi * 100) / 100 + "</font>";
+                        var outputstr = "<font color=black>Circle centre<br>lat: " + Math.round(lati * 100) / 100 + "<br>lng: " + Math.round(lngi * 100) / 100 + "</font>";
                         console.log(outputstr);
                         testimonial.innerHTML = outputstr;
                         if (circle == null) {
@@ -234,40 +228,44 @@
                         }
                     });
                 }
-                if (strstat3 != '') {
-                    var src3 = 'https://archive.ukmeteors.co.uk/img/kmls/' + strstat3 + '-' + height + '.kml';
-
-                    var kmlLayer = new google.maps.KmlLayer(src3, {
-                        suppressInfoWindows: true,
-                        preserveViewport: true,
-                        map: map
-                    });
-                    kmlLayer.addListener('click', (mapsMouseEvent) => {
-                        var content = mapsMouseEvent.latLng.toJSON()
-                        var testimonial = document.getElementById('capture');
-                        var lati = content.lat;
-                        var lngi = content.lng;
-                        var outputstr = "<font color=black>Selected Station<br>" + strstat3 + "<br><br>Circle centre<br>lat: " + Math.round(lati * 100) / 100 + "<br>lng: " + Math.round(lngi * 100) / 100 + "</font>";
-                        console.log(outputstr);
-                        testimonial.innerHTML = outputstr;
-                        if (circle == null) {
-                            circle = new google.maps.Circle({
-                                map: map,
-                                strokeColor: "#FF0000",
-                                strokeOpacity: 0.5,
-                                center: { lat: lati, lng: lngi },
-                                radius: 200000
-                            });
+                if (strstat2 != 'All') {
+                    const src2 = '/img/kmls/' + strstat2 + '-' + height + '.kml';
+                    console.log('processing station 2');
+                    console.log(src2);
+                    try {
+                        const response = await fetch(src2);
+                        if (!response.ok) {
+                            throw new Error(`Response status: ${response.status}`);
                         }
-                        else {
-                            circle.setCenter({ lat: lati, lng: lngi });
+                        const textdata = await response.text();
+                        const geojs1 = toGeoJSON.kml(new DOMParser().parseFromString(textdata, "text/xml"));
+                        map.data.addGeoJson(geojs1);
+                    }
+                    catch(error){
+                        console.error(error.message);
+                    }
+                }
+                if (strstat3 != 'All') {
+                    const src3 = '/img/kmls/' + strstat3 + '-' + height + '.kml';
+                    console.log('processing station 3');
+                    console.log(src3);
+                    try {
+                        const response = await fetch(src3);
+                        if (!response.ok) {
+                            throw new Error(`Response status: ${response.status}`);
                         }
-                    });
+                        const textdata = await response.text();
+                        const geojs1 = toGeoJSON.kml(new DOMParser().parseFromString(textdata, "text/xml"));
+                        map.data.addGeoJson(geojs1);
+                    }
+                    catch(error){
+                        console.error(error.message);
+                    }
                 }
             }
         </script>
         <script async
-            src="https://maps.googleapis.com/maps/api/js?key={{MAPSAPIKEY}}&v=3.65&callback=initMap">
+            src="https://maps.googleapis.com/maps/api/js?key={{MAPSAPIKEY}}&v=3.65&callback=initMap&loading=async">
             </script>
     </div>
 </body>

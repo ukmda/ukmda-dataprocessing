@@ -11,37 +11,43 @@ resource "aws_s3_bucket" "archsite" {
 resource "aws_s3_bucket_policy" "archsite_bp" {
   bucket = var.websitebucket
   policy = jsonencode(
-{
-    "Version": "2012-10-17",
-    "Statement": [
+    {
+      "Version" : "2012-10-17",
+      "Statement" : [
         {
-            "Sid": "1",
-            "Effect": "Allow",
-            "Principal": {
-                "AWS": "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity E33O69YJJ84VGS"
-            },
-            "Action": "s3:GetObject",
-            "Resource": "${aws_s3_bucket.archsite.arn}/*"
+          "Sid" : "4",
+          "Effect" : "Allow",
+          "Principal" : {
+            "AWS" : "arn:aws:iam::${data.aws_caller_identity.current.account_id}:user/MarkMcIntyreUKM"
+          },
+          "Action" : [
+            "s3:Put*",
+            "s3:ListBucket",
+            "s3:Get*",
+            "s3:Delete*"
+          ],
+          "Resource" : [
+            "${aws_s3_bucket.archsite.arn}/*",
+            "${aws_s3_bucket.archsite.arn}"
+          ]
         },
         {
-            "Sid": "4",
-            "Effect": "Allow",
-            "Principal": {
-                "AWS": "arn:aws:iam::${data.aws_caller_identity.current.account_id}:user/MarkMcIntyreUKM"
-            },
-            "Action": [
-                "s3:Put*",
-                "s3:ListBucket",
-                "s3:Get*",
-                "s3:Delete*"
-            ],
-            "Resource": [
-                "${aws_s3_bucket.archsite.arn}/*",
-                "${aws_s3_bucket.archsite.arn}"
-            ]
+          Action = "s3:GetObject"
+          Condition = {
+            StringEquals = {
+              #"AWS:SourceArn" = "arn:aws:cloudfront::${data.aws_caller_identity.current.account_id}:distribution/E31P70CMJTM7HO"
+              "AWS:SourceArn" = "${aws_cloudfront_distribution.arch_distribution.arn}"
+            }
+          }
+          Effect = "Allow"
+          Principal = {
+            Service = "cloudfront.amazonaws.com"
+          }
+          Resource = "${aws_s3_bucket.archsite.arn}/*"
+          Sid      = "AllowCloudFrontServicePrincipal1"
         }
-    ]
-}
+      ]
+    }
   )
 }
 
@@ -62,7 +68,7 @@ resource "aws_s3_bucket_logging" "ukmdawebsitelogs" {
 
 
 resource "aws_s3_bucket_lifecycle_configuration" "archsitelcp" {
-  bucket = aws_s3_bucket.archsite.id
+  bucket                                 = aws_s3_bucket.archsite.id
   transition_default_minimum_object_size = "varies_by_storage_class"
   rule {
     status = "Enabled"
