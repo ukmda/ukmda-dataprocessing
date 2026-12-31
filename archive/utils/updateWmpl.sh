@@ -14,7 +14,7 @@ if [[ "$1" != "PROD" && "$1" != "DEV" ]] ; then
 fi 
 envname=$(echo $1 | tr '[:upper:]' '[:lower:]')
 
-[ "$envname" == "PROD" ] && targdir=$HOME/src/WesternMeteorPyLib || targdir=$HOME/src/wmpldev
+[ "$envname" == "prod" ] && targdir=$HOME/src/WesternMeteorPyLib || targdir=$HOME/src/wmpldev
 
 export PYTHONPATH=$targdir
 
@@ -40,8 +40,8 @@ if [ "$2" != "notest" ] ; then
 
     if [ "$yesno" == 'y' ] ; then 
         # note: ignored tests are enumerated in pytest.ini on the server
-        pytest wmpl/Trajectory/Tests 
-        pytest wmpl/Utils/Tests 
+        pytest wmpl/Trajectory 
+        pytest wmpl/Utils 
     fi 
 fi
 popd

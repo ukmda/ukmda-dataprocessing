@@ -8,22 +8,8 @@ $yn=read-host -prompt "update WMPL?"
 if ($yn.tolower() -eq "y")
 {
     pushd pythoncode
-    ssh ukmbatch "cd ~/src/wmpldev && git stash && git checkout master && git pull"
-    ssh ukmbatch "cd ~/src/wmpldev && find . -type d -name __pycache__ -exec rm -Rf {} \;"
-    bash -c 'rsync -avz ukmbatch:src/wmpldev/* ./WesternMeteorPyLib/ --exclude "build/" --exclude "*.egg*" --exclude "dist/" --exclude ".git/" --exclude "**/*.bsp"  --exclude "wmpl/MetSim" --exclude "wmpl/CAMO" '
-    pushd WesternMeteorPyLib
-    if (test-path wmpl/MetSim) {Remove-Item -Recurse wmpl/MetSim}
-    if (test-path wmpl/CAMO) {Remove-Item -Recurse wmpl/CAMO}
-    if (test-path wmpl/Utils/DynamicMassFit.py) {Remove-Item wmpl/Utils/DynamicMassFit.py}
-    conda activate wmpl
-    # force recreation of npy versions of shower tables
-    remove-item wmpl/share/*.npy
-    python -c "from wmpl.Utils.ShowerAssociation import loadGMNShowerTable"
-    python ./UpdateOrbitFiles.py
-    echo "getting DE430 Planetary Ephemerides Kernel"
-    curl "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de430.bsp" -o wmpl/share/de430.bsp
-    conda deactivate
-    popd
+    ssh ukmbatch "~/prod/utils/updateWmpl.sh DEV notest"
+    bash -c 'rsync -avz ukmbatch:src/wmpldev/* ./WesternMeteorPyLib/ --exclude "build/" --exclude "*.egg*" --exclude "dist/" --exclude ".git/" '
     popd
 }
 
