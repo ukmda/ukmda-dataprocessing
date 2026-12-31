@@ -8,7 +8,14 @@ here="$( cd "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate wmpl
 
-[ "$RUNTIME_ENV" == "PROD" ] && targdir=$HOME/src/WesternMeteorPyLib || targdir=$HOME/src/wmpldev
+if [[ "$1" != "PROD" && "$1" != "DEV" ]] ; then
+    echo "must provide runtime env of PROD or DEV"
+    exit -1
+fi 
+RUNTIME_ENV=$1
+envname=$(echo $RUNTIME_ENV | tr '[:upper:]' '[:lower:]')
+
+[ "$envname" == "PROD" ] && targdir=$HOME/src/WesternMeteorPyLib || targdir=$HOME/src/wmpldev
 
 export PYTHONPATH=$targdir
 
