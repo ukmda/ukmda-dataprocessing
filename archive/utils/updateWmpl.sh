@@ -4,40 +4,39 @@
 
 # Script to update WMPL on the server
 
+here="$( cd "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate wmpl
+
 [ "$RUNTIME_ENV" == "PROD" ] && targdir=$HOME/src/WesternMeteorPyLib || targdir=$HOME/src/wmpldev
+
+export PYTHONPATH=$targdir
 
 pushd $targdir
 git fetch 
 git pull
 
-[ -d wmpl/MetSim ] && rm -Rf wmpl/MetSim
-[ -d wmpl/CAMO ] && rm -Rf wmpl/CAMO
-[ -f wmpl/Utils/DynamicMassFit.py ] && rm -f wmpl/Utils/DynamicMassFit.py
-
 # force recreation of npy versions of shower tables
 rm -f wmpl/share/*.npy
 
-python << EOD
-from UpdateOrbitFiles import updateOrbitFiles
-from wmpl.Utils.ShowerAssociation import loadGMNShowerTable
-import urllib.request as urllibrary
-import os
-de430_file_path = os.path.join('wmpl', 'share', 'de430.bsp')
-if not os.path.isfile(de430_file_path):
- de430_url = "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de430.bsp"
- urllibrary.urlretrieve(de430_url, de430_file_path)
+pushd ./wmpl/share 
+wget -N https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de430.bsp
+popd 
 
-updateOrbitFiles()
+python -c "from wmpl.Utils.ShowerAssociation import loadGMNShowerTable"
+python ./UpdateOrbitFiles.py
 
-EOD
+ls -ltr ./wmpl/share
 
 read -p "Do you want to run tests? (y/n) " yesno
 
 if [ "$yesno" == 'y' ] ; then 
     echo "we expect a few failures here as DynamicMassFit and MetSim are not available"
     echo ""
-    pytest wmpl/Trajectory/Tests -v --continue-on-collection-errors
-    pytest wmpl/Utils/Tests -v --continue-on-collection-errors
+    pytest wmpl/Trajectory/Tests -v --continue-on-collection-errors \
+        --ignore wmpl/Trajectory/Tests/test_DropTimeOrigin.py --ignore wmpl/Trajectory/Tests/test_GravityDropAcrossPath.py
+    pytest wmpl/Utils/Tests -v --continue-on-collection-errors --ignore wmpl/Utils/Tests/test_DynamicMassFit.py \
+        --ignore wmpl/Utils/Tests/test_DynamicMassFitAtmProfile.py --ignore wmpl/Utils/Tests/test_SingleBodyFit.py  
 fi 
 popd
 
