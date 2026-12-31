@@ -35,13 +35,15 @@ find . -type d -name __pycache__ -exec rm -Rf {} \;
 
 ls -ltr ./wmpl/share
 
-read -p "Do you want to run tests? (y/n) " yesno
+if [ "$2" != "notest" ] ; then 
+    read -p "Do you want to run tests? (y/n) " yesno
 
-if [ "$yesno" == 'y' ] ; then 
-    pytest wmpl/Trajectory/Tests --ignore wmpl/Trajectory/Tests/test_DropTimeOrigin.py --ignore wmpl/Trajectory/Tests/test_GravityDropAcrossPath.py
-    pytest wmpl/Utils/Tests --ignore wmpl/Utils/Tests/test_DynamicMassFit.py \
-        --ignore wmpl/Utils/Tests/test_DynamicMassFitAtmProfile.py --ignore wmpl/Utils/Tests/test_SingleBodyFit.py  
-fi 
+    if [ "$yesno" == 'y' ] ; then 
+        # note: ignored tests are enumerated in pytest.ini on the server
+        pytest wmpl/Trajectory/Tests 
+        pytest wmpl/Utils/Tests 
+    fi 
+fi
 popd
 
 echo "make sure you have updated the containers:"
