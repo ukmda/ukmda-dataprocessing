@@ -1,0 +1,7 @@
+host calcengine_ub
+    User ubuntu
+    IdentityFile ~/.ssh/ukmonkey.pem
+
+host batchserver.ukmeteors.co.uk
+    User ubuntu
+    IdentityFile ~/.ssh/ukmonkey.pem
