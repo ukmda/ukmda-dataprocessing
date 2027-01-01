@@ -37,19 +37,23 @@ resource "aws_wafv2_web_acl_rule" "block_countries" {
 
   statement {
     geo_match_statement {
-      country_codes = ["US",
+      country_codes = [
+        "US",
         "HK",
         "CN",
         "PK",
-        "BD"
+        "BD",
+        "BR",
+        "SG",
+        "SC"
       ]
     }
   }
 
   visibility_config {
-    cloudwatch_metrics_enabled = true
+    cloudwatch_metrics_enabled = false
     metric_name                = "block-countries"
-    sampled_requests_enabled   = true
+    sampled_requests_enabled   = false
   }
 }
 
@@ -69,14 +73,14 @@ resource "aws_wafv2_web_acl_rule" "rate_based_block" {
     rate_based_statement {
       aggregate_key_type    = "IP"
       evaluation_window_sec = 300
-      limit                 = 2000
+      limit                 = 500
     }
   }
 
   visibility_config {
-    cloudwatch_metrics_enabled = true
+    cloudwatch_metrics_enabled = false
     metric_name                = "Rate_Based_Block"
-    sampled_requests_enabled   = true
+    sampled_requests_enabled   = false
   }
 }
 
