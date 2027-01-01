@@ -8,6 +8,7 @@ import pandas as pd
 import os
 import json
 import ephem
+import glob
 from importlib.util import find_spec
 
 from wmpl.Utils.TrajConversions import datetime2JD, jd2Date
