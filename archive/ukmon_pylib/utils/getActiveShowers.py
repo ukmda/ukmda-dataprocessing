@@ -8,6 +8,7 @@ import pandas as pd
 import os
 import json
 import ephem
+from importlib.util import find_spec
 
 from wmpl.Utils.TrajConversions import datetime2JD, jd2Date
 from wmpl.Utils.SolarLongitude import solLon2jdVSOP, jd2SolLonVSOP # good enough for our purposes here
@@ -191,7 +192,17 @@ def _loadMajorMinor(dir_path=None):
 def _loadShowerTable(dir_path=None, file_name=None, forceRedo=False):
     if not dir_path:
         dir_path = os.path.join(os.getenv('DATADIR', default=os.path.expanduser('~/prod/data')), 'share')
-        file_name = 'gmn_shower_table_20230518.txt'
+    # find the latest GMN shower table
+    file_name = 'gmn_shower_table_20261228.txt'
+    try:
+        wmpl_share = os.path.join(find_spec('wmpl').submodule_search_locations[0],'share')
+    except Exception:
+        wmpl_share = dir_path
+    gmn_shower_tables = glob.glob(f'{wmpl_share}/gmn_shower_table*.txt')
+    if len(gmn_shower_tables) > 0:
+        gmn_shower_tables.sort()
+        file_name = os.path.split(gmn_shower_tables[-1])[1]
+
     if not os.path.isfile(os.path.join(dir_path, 'combined_shower_table.parquet')) or forceRedo:
         gmn_shower_list = []
         lis = open(os.path.join(dir_path, file_name), encoding='cp1252').readlines()
