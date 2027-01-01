@@ -197,16 +197,26 @@ def _loadShowerTable(dir_path=None, file_name=None, forceRedo=False):
     file_name = 'gmn_shower_table_20261228.txt'
     try:
         wmpl_share = os.path.join(find_spec('wmpl').submodule_search_locations[0],'share')
+        gmn_shower_tables = glob.glob(f'{wmpl_share}/gmn_shower_table*.txt')
+        if len(gmn_shower_tables) > 0:
+            gmn_shower_tables.sort()
+            gmn_table_file = gmn_shower_tables[-1]
     except Exception:
         wmpl_share = dir_path
-    gmn_shower_tables = glob.glob(f'{wmpl_share}/gmn_shower_table*.txt')
-    if len(gmn_shower_tables) > 0:
-        gmn_shower_tables.sort()
-        file_name = os.path.split(gmn_shower_tables[-1])[1]
+        gmn_table_file = os.path.join(wmpl_share, file_name)
 
-    if not os.path.isfile(os.path.join(dir_path, 'combined_shower_table.parquet')) or forceRedo:
+    combined_file = os.path.join(dir_path, 'combined_shower_table.parquet')
+    if os.path.isfile(combined_file):
+        st = os.stat(combined_file)
+        last_update = st.st_mtime
+        nowtm = datetime.datetime.now(tz=datetime.timezone.utc).timestamp()
+        if (nowtm - last_update)/3600/24 > 30:
+            forceRedo = True
+    else:
+        forceRedo = True
+    if forceRedo:
         gmn_shower_list = []
-        lis = open(os.path.join(dir_path, file_name), encoding='cp1252').readlines()
+        lis = open(gmn_table_file, encoding='cp1252').readlines()
         lis = [x for x in lis if x[0]!='#']
         for line in lis:
             if len(line) < 10:
