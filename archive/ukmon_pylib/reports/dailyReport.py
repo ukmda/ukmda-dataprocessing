@@ -91,6 +91,9 @@ if __name__ == '__main__':
     doff = int(sys.argv[1])
     reppth = sys.argv[2]
     outpth = sys.argv[3]
+    sendreport = True
+    if len(sys.argv) > 4:
+        sendreport = False
     repdtstr = (datetime.date.today() - datetime.timedelta(days=doff-1)).strftime('%Y%m%d')
     dailyreps = glob.glob(os.path.join(reppth, f'{repdtstr}*.txt'))
     dailyreps.sort()
@@ -122,8 +125,10 @@ if __name__ == '__main__':
     mailRecip = recs[0].strip()
     yest = (datetime.date.today()-datetime.timedelta(days=doff)).strftime('%Y-%m-%d')
     # only send the email for the most recent report.
-    if doff == 1:
+    if doff == 1 and sendreport:
         mailSubj = f'Latest Match Report for {yest}'
         bodytext = bodytext.replace('/reports', f'{targeturl}/reports')
         body = body.replace('href="/reports', f'href="{targeturl}/reports')
         sendAnEmail(mailRecip, bodytext, mailSubj, msg_html=body)
+    else:
+        print('not sending mail')
