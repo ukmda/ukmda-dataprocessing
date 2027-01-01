@@ -15,8 +15,8 @@ import datetime
 import json
 
 from utils.convertSolLon import sollon2jd
-from traj.ShowerAssociation import associateShower
 
+from wmpl.Utils.ShowerAssociation import associateShower
 from wmpl.Utils.TrajConversions import jd2Date
 from wmpl.Utils.Math import mergeClosePoints, angleBetweenSphericalCoords
 from wmpl.Utils.Physics import calcMass
@@ -479,7 +479,8 @@ def calcAdditionalValues(traj):
             else:
                 id = shower_obj.IAU_no
                 cod = shower_obj.IAU_code
-                _, shwrname, _, _ = getShowerDets(cod)
+                shwrname = shower_obj.IAU_name
+                #_, shwrname, _, _ = getShowerDets(cod)
     except Exception:
         # no orbit was calculated
         lg = 0
