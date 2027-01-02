@@ -50,8 +50,8 @@ if [[ "$(date +%m%d)" == "0101" ]] && [[ "$yr" == "$(date +%Y)" ]] ; then
     echo "Getting last years data"
     # if its the 1st of January, copy any single station detections dated 01/01 from last year's file
     lastyr=$(date -d 'last year' +%Y)
-    grep  ${lastyr}1231_[12] singles-${lastyr}.csv >> $mrgfile
-    grep  ${lastyr}1231_[12] singles-${lastyr}.csv >> $newsngl
+    grep  ${yr}0101 singles-${lastyr}.csv >> $mrgfile
+    grep  ${yr}0101 singles-${lastyr}.csv >> $newsngl
 fi 
 
 logger -s -t $(basename $0 .sh) "convert to parquet"
