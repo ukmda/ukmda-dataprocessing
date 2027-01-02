@@ -29,16 +29,16 @@ mkdir -p $DATADIR/browse/{annual,monthly,daily,showers}
 # update the JSON and html files containing camera and location details, used by the website
 $SRC/website/updateCameraDets.sh
 
-# consolidate the single-station data - we do this here so the search index can be updated earlier
-# and we can search for single-station events without waiting for the main batch
-$SRC/analysis/getRMSSingleData.sh
+# consolidate the single-station data, then the search index
 if [ "$(date +%m%d)" == "0101" ] ; then
-    # catch any data uploaded on 01/01 that is for 31/12 the previous year
+    # catch any data uploaded on 01/01 that is in files dated 31/12
     $SRC/analysis/getRMSSingleData.sh $(date -d 'last year' +%Y)
+    $SRC/analysis/createSearchable.sh $(date -d 'last year' +%Y) singles
 fi
-
-# now update the search index with single-station data
+# now get any current files and data
+$SRC/analysis/getRMSSingleData.sh
 $SRC/analysis/createSearchable.sh $yr singles
+
 
 ####################################################################################
 # NOW THE RUN THE MATCHING ENGINE VIA findAllmatches.sh
