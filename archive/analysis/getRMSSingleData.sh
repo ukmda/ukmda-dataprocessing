@@ -21,7 +21,7 @@ logger -s -t $(basename $0 .sh) "starting"
 
 indir=$UKMONSHAREDBUCKET/matches/single/new/
 outdir=$DATADIR/single/new
-mkdir -p $outdir/processed > /dev/null 2>&1 
+mkdir -p $outdir/processed > /dev/null 2>&1
 
 if [ $# -eq 0 ]; then
     yr=$(date +%Y)
@@ -45,6 +45,14 @@ do
     cat $i >> $newsngl
     mv $i $outdir/processed
 done 
+
+if [[ "$(date +%m%d)" == "0101" ]] && [[ "$yr" == "$(date +%Y)" ]] ; then
+    echo "Getting last years data"
+    # if its the 1st of January, copy any single station detections dated 01/01 from last year's file
+    lastyr=$(date -d 'last year' +%Y)
+    grep  ${lastyr}1231_[12] singles-${lastyr}.csv >> $mrgfile
+    grep  ${lastyr}1231_[12] singles-${lastyr}.csv >> $newsngl
+fi 
 
 logger -s -t $(basename $0 .sh) "convert to parquet"
 if [ -f $mrgfile ] ; then 
